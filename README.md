@@ -36,7 +36,7 @@ Nothing else touches git. Nothing else writes the log. That restraint is the poi
 ## Quick start
 
 ```bash
-git clone https://github.com/OWNER/agent-relay.git
+git clone https://github.com/jiajia2888/agent-relay.git
 cd /path/to/your/project
 /path/to/agent-relay/install.sh --lang en --new
 ```

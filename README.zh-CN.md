@@ -34,7 +34,7 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/OWNER/agent-relay.git
+git clone https://github.com/jiajia2888/agent-relay.git
 cd /path/to/你的项目
 /path/to/agent-relay/install.sh --lang zh --new
 ```
