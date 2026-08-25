@@ -193,8 +193,31 @@ Yes. You lose the handoff benefit but keep the ticket structure and status page.
 Point the tool at `.agent/rules.md`. Add a template to `install.sh` if you want a
 generated entry file.
 
+## Contributing
+
+Open source under MIT — use it, fork it, ship it in commercial work, no permission
+needed. Contributions are genuinely welcome; see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+**The most useful thing you can add is support for another agent.** Today the
+installer generates entry files for Claude Code, Codex, Cursor and Antigravity. If you
+use Windsurf, Cline, Aider, Continue, Zed, Copilot Workspace or JetBrains AI, adding it
+is usually a handful of lines — [open a tool-support issue][tool] and say which file
+your tool reads at conversation start.
+
+Also valuable:
+
+- **Loopholes.** The rules are prose that agents interpret. If one talked its way past
+  a rule, [tell us][loop] — the wording *is* the product, so a gap in it is a real
+  defect.
+- **Translations.** Rules and handbook ship in English and Chinese; adding a language
+  is three files plus one case in `install.sh`.
+- **Docs.** If something here misled you, that's a bug.
+
+No CLA. Contributions are MIT, same as everything else.
+
+[tool]: https://github.com/jiajia2888/agent-relay/issues/new?template=add-tool-support.yml
+[loop]: https://github.com/jiajia2888/agent-relay/issues/new?template=rule-loophole.yml
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
-
-Contributions welcome, especially entry-file templates for other agents.

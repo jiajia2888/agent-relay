@@ -1,0 +1,26 @@
+name: Bug / 缺陷
+description: install.sh, gen-now.py, or the generated files behaved wrongly
+labels: ["bug"]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction / 复现步骤
+      description: Ideally starting from an empty repo. / 最好从一个空仓库开始。
+      value: |
+        ```bash
+        mkdir /tmp/x && cd /tmp/x && git init -q && git commit -q --allow-empty -m init
+        /path/to/agent-relay/install.sh --lang en --new
+        # then...
+        ```
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual / 预期 vs 实际
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: OS, bash version, python3 version / 系统与版本
+      placeholder: "macOS 15.3, bash 3.2, python 3.12"

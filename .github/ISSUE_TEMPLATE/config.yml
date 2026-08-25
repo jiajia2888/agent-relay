@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How do I use this? / 怎么用？
+    url: https://github.com/jiajia2888/agent-relay#quick-start
+    about: Start with the README and lib/handbook — most questions are answered there.

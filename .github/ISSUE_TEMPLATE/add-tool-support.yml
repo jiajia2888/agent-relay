@@ -1,0 +1,46 @@
+name: Add support for another agent / 新增工具支持
+description: Windsurf, Cline, Aider, Zed, Continue, JetBrains AI, anything else
+title: "Support: <tool name>"
+labels: ["tool-support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful contribution to this project — and usually a small PR.
+        这是对本项目最有用的贡献，而且通常是个很小的 PR。
+  - type: input
+    id: tool
+    attributes:
+      label: Tool name / 工具名
+      placeholder: Windsurf
+    validations: { required: true }
+  - type: input
+    id: entryfile
+    attributes:
+      label: Which file does it read automatically at conversation start? / 新对话开始时它自动读哪个文件？
+      placeholder: .windsurfrules  (repo root)
+    validations: { required: true }
+  - type: dropdown
+    id: constraints
+    attributes:
+      label: Any hard requirements on location or frontmatter? / 位置或 frontmatter 有硬性要求吗？
+      options:
+        - "No — a plain file at the repo root works / 没有，根目录纯文件即可"
+        - "Yes — specific directory / 有，必须在特定目录"
+        - "Yes — needs frontmatter / 有，需要 frontmatter"
+    validations: { required: true }
+  - type: dropdown
+    id: globalconfig
+    attributes:
+      label: Does it ALSO read a global config outside the repo? / 它是否还读仓库之外的全局配置？
+      description: This matters — in-repo rules cannot override out-of-repo permissions. / 这点很关键：仓库内的规则拦不住仓库外的权限。
+      options:
+        - "No / 否"
+        - "Yes / 是"
+        - "Not sure / 不确定"
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? / 其它说明
+      placeholder: e.g. it truncates files over N KB; it only reads on the first turn

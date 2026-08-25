@@ -186,8 +186,28 @@ install.sh --lang en    # continue: / status / blockers / log it / commit
 **支持这里没列的工具吗？**
 把那个工具指向 `.agent/rules.md` 即可。想要生成入口文件就往 `install.sh` 加个模板。
 
+## 一起来优化
+
+**MIT 开源** —— 随便用、随便改、商用也不用打招呼。真心欢迎贡献，
+详见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+**最有用的贡献是支持另一个 Agent。** 现在安装器只为 Claude Code、Codex、Cursor、
+Antigravity 生成入口文件。你如果用 Windsurf、Cline、Aider、Continue、Zed、
+Copilot Workspace 或 JetBrains AI，加一个通常就几行 —— [开个工具支持 issue][tool]，
+说清你那个工具在新对话开始时读哪个文件就行。
+
+同样值钱的：
+
+- **规则漏洞。** 规则是给 Agent 读的自然语言。哪个 Agent 从措辞里绕过去了，
+  [请报上来][loop] —— **措辞本身就是这个项目的产品**，措辞有洞就是真缺陷。
+- **翻译。** 规则和手册现有中英两份，加一种语言 = 三个文件 + `install.sh` 一个分支。
+- **文档。** 哪句话把你带偏了，那就是 bug。
+
+没有 CLA。贡献同样以 MIT 发布。
+
+[tool]: https://github.com/jiajia2888/agent-relay/issues/new?template=add-tool-support.yml
+[loop]: https://github.com/jiajia2888/agent-relay/issues/new?template=rule-loophole.yml
+
 ## 许可
 
 MIT，见 [LICENSE](./LICENSE)。
-
-欢迎贡献，特别是其它 Agent 的入口文件模板。

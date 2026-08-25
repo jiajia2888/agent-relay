@@ -1,0 +1,41 @@
+name: An agent found a loophole in the rules / 规则被绕过
+description: The wording IS the product — this is the highest-value report
+title: "Loophole: <what it did instead>"
+labels: ["rule-loophole"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The rules are prose that agents interpret. When one finds a gap, that's a real
+        defect — please report it.
+
+        规则是给 Agent 读的自然语言。它找到漏洞就是真缺陷，请报上来。
+  - type: input
+    id: tool
+    attributes:
+      label: Which agent / 哪个工具
+      placeholder: "Antigravity"
+    validations: { required: true }
+  - type: input
+    id: said
+    attributes:
+      label: What you said / 你说了什么
+      placeholder: "continue"
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened / 本该发生什么
+      placeholder: "Read the name table back and stop and ask which feature."
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened / 实际发生了什么
+      placeholder: "It guessed the feature from the last session's map.md and started working."
+    validations: { required: true }
+  - type: textarea
+    id: filestouched
+    attributes:
+      label: Output of `git status --short` afterwards / 之后的 git status --short
+      render: shell
