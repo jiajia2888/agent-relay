@@ -1,0 +1,166 @@
+# Agent rules (single source of truth)
+
+Every agent working in this repo follows this file. The entry points in the repo root
+(`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `ANTIGRAVITY.md`, `GEMINI.md`,
+`.cursor/rules/*.mdc`) are **generated from this file by `.agent/install.sh`** —
+never hand-edit them. Edit this file, then re-run install.
+
+## Skeleton vs project content
+
+| | Where | Portable? |
+| --- | --- | --- |
+| **Skeleton** (this mechanism) | `.agent/` | copy the whole directory |
+| **Project content** | `CONTEXT.md`, `docs/CURRENT.md`, the shipping log, `.scratch/<feature>/` | no |
+
+## Read before you work (same for every tool)
+
+Do not rely on the previous conversation. Read these, then change code:
+
+0. **`docs/NOW.md`** — what the whole project is blocked on, one page under 500 tokens.
+   **Read this first.** Do not hand-edit it (generated; your edits get overwritten) —
+   fix the source instead: an issue's `Status:` line, or a `map.md` Fog entry.
+   It is not committed. **If it is missing, run `.agent/gen-now.py`.**
+1. **`CONTEXT.md`** — the glossary. Use its words; don't invent synonyms.
+2. **`docs/CURRENT.md`** — current milestone, menus, main flows (product *status*).
+3. Continuing a feature → command 1 below.
+4. Project layout / how to run locally → whatever this repo's structure doc says.
+5. "What shipped on which day" → the shipping log. It keeps only recent months;
+   older entries are archived. **Do not read it wholesale while working** — for
+   status read `CURRENT.md`, for blockers read `NOW.md`.
+
+Starting a new feature: copy `.agent/_example/` to `.scratch/<short-name>/`, write the
+PRD first, then split it into issues, and add a row to the table in the handbook.
+
+**Features whose code lives outside this repo:** the skeleton exists once, here, but
+some features are implemented elsewhere (another repo, a server, a generated output
+directory). Those packages **must state the code location at the top of their
+`map.md`**. Tracking them here is correct, not a filing mistake.
+
+---
+
+## The five commands
+
+The human memorizes five phrases. Path lookup and status aggregation are your job.
+The full table lives in `.agent/handbook.md`.
+
+**Never ask the user for a path, a `map.md`, or an issue number.** Not remembering
+numbers is by design. Describe the thing in plain words; put the number at the end of
+a sentence at most.
+
+### 1. `continue: <name>`
+
+1. Open `.agent/handbook.md`, resolve the spoken name to a directory.
+2. Read `.scratch/<dir>/map.md`, then claim the lowest-numbered open issue.
+3. Restate "where we stopped + what I'm about to do" **before** touching anything.
+
+**A bare `continue` with no name must stop and ask.** Read the "you say" column back
+to the user, ask which one, and **wait**.
+
+None of these are acceptable reasons to guess:
+
+- ❌ "Last session was working on A, so they probably mean A" — you cannot see the last
+  session, and progress in `map.md` is not a statement of present intent.
+- ❌ "Only one package has open tickets" — they may want to start something new, or
+  reopen something you think is finished.
+- ❌ "`map.md` says 'do B next'" — that is advice for whoever picks it up, not an order
+  from the user right now.
+
+A name that matches no row: same thing — read the table, ask, don't guess.
+
+### 2. `status` (optionally `status: <name>`)
+
+Read-only. Unqualified: **read `docs/NOW.md` first** (whole picture on one page), then
+open a specific `map.md` only if detail is needed. Qualified: report just that
+package's "where we are" and "do next". **Change nothing.**
+
+### 3. `blockers`
+
+Read-only. **Read `docs/NOW.md` first** — it is already grouped. Expand from
+`.scratch/*/issues/*.md` and the Fog sections only if asked. Answer in three buckets:
+
+1. **Needs the user's call** (`needs-info`) — lay out the options; do not choose for them.
+2. **Ready to work** (`ready-for-agent` / `claimed`)
+3. **Unknowns** (Fog)
+
+**Change nothing.**
+
+### 4. `log it`
+
+See the next section. Without this phrase, do not write the log.
+
+### 5. `commit`
+
+**Do not touch git unless you hear this.** Finished work stays in the working tree;
+the human decides when to close it out.
+
+When you do hear it:
+
+1. `git status` + `git diff` — read **everything**, including changes other tools or
+   other sessions left behind.
+2. Group **logically** — one group = one thing you can state in a sentence. Not by file
+   type. **Never `git add -A`.**
+3. **Show the grouping to the user before committing.**
+4. Stage each group with explicit paths. Write commit messages that say *why*, not just
+   *what*.
+5. Before committing, scan for: secrets, large files, **and other people's unfinished
+   work**.
+6. **`push` is always a separate ask.** Committing is not publishing.
+
+Two failures this rule exists to prevent:
+
+- Files staged earlier by a `git rm --cached` sat in the index and got swept into the
+  first unrelated commit. → hence step 4: stage explicit paths, never trust leftover
+  index state.
+- A tool committing on its own swept up a file another session had deliberately left
+  uncommitted pending a human decision. → hence step 5: identify whose work it is.
+
+---
+
+## The shipping log
+
+**Do not write it every turn.** Without the phrase, leave the log file alone.
+
+When the user says `log it` (or similar): don't open an issue, don't edit the menu
+tables — write **only** the log file:
+
+1. Match the shape in `.agent/_example/log-entry.md`.
+2. **Append one section at the end.** Never edit history, never insert in the middle.
+3. **Always sign it**: `YYYY-MM-DD  one sentence. - <ToolName>`.
+4. If menus or main flows also changed, update `docs/CURRENT.md` in the same session.
+
+**Write only this repo's log file. Never write to any path outside this repo.**
+
+Other projects keep their own logs — this repo's rules don't govern them, and nothing
+here should be mirrored into them. Likewise don't write a parallel chat summary,
+`walkthrough`, or any other file "just to have a copy". One event recorded in two
+places will disagree eventually.
+
+> This happened once: a tool wrote this repo's content into another project's log.
+> The cause wasn't bad judgment about content — its **global** config had standing
+> write permission for that path, and its global instructions didn't repeat this rule.
+> **Rules inside a repo cannot stop permissions installed outside it.**
+
+## When requirements change
+
+Do all three in the same session, before writing code:
+
+1. Update `.scratch/<feature>/PRD.md` (or open a new issue; mark dead ones `wontfix`).
+2. Update the matching menu or diagram in `docs/CURRENT.md` (mark superseded flows
+   "deprecated + date").
+3. If a term changed, update `CONTEXT.md`.
+
+A large pivot means a **new milestone** in `docs/CURRENT.md`, with the old section
+moved to a history area.
+
+## Issues and labels
+
+- Issues are local markdown under `.scratch/<feature>/`; no external PR triage queue.
+  See `.agent/conventions/issue-tracker.md`.
+- Five canonical labels (`needs-triage`, `needs-info`, `ready-for-agent`,
+  `ready-for-human`, `wontfix`) on a `Status:` line inside each issue file.
+  See `.agent/conventions/triage-labels.md`.
+- Domain docs layout: see `.agent/conventions/domain.md`.
+
+When continuing across tools, write decisions into that feature's `map.md`.
+**Do not write them to a machine-local temp directory** — those don't survive a change
+of machine or tool, which defeats the entire point.
