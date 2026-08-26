@@ -237,6 +237,8 @@ exit 0
 HOOK
   chmod +x "$ROOT/.git/hooks/post-commit"
   echo "  ✓ .git/hooks/post-commit"
+else
+  NO_GIT=1
 fi
 
 # ---------- 6. --new: scaffold project files ----------
@@ -275,5 +277,39 @@ fi
 [ -x "$ROOT/.agent/gen-now.py" ] && "$ROOT/.agent/gen-now.py" >/dev/null 2>&1 && echo "  ✓ docs/NOW.md"
 
 echo
+
+# git is not optional: without it the two properties this whole thing exists for —
+# automatic status refresh, and surviving a change of machine — simply don't hold.
+# We still install (the commands work), but say plainly that it's half a system.
+if [ "${NO_GIT:-0}" = "1" ]; then
+  cat <<'NOGIT'
+  ┌──────────────────────────────────────────────────────────────────────────┐
+  │  ⚠️   THIS IS NOT A GIT REPOSITORY — the install is only half done.       │
+  └──────────────────────────────────────────────────────────────────────────┘
+
+  Two things do not work here:
+
+    1. docs/NOW.md will never refresh by itself. The post-commit hook could not
+       be installed, so you must run .agent/gen-now.py by hand every time.
+
+    2. Nothing is version-controlled. "Cross-tool" then silently means
+       "cross-tool on this one machine" — clone elsewhere and you get nothing.
+       This is design rule #1 in the README, and it is the failure this project
+       was built to prevent.
+
+  Fix it:
+
+      git init
+      git status                 # <- LOOK FIRST: secrets? build artifacts? big files?
+      # add a .gitignore for anything above, then:
+      git add -A && git commit -m "chore: add agent-relay skeleton"
+
+  Then re-run this script WITHOUT --new to install the hook:
+
+      .agent/install.sh
+
+NOGIT
+fi
+
 echo "Done. Source of truth: .agent/rules.md — edit it, then re-run this script."
 echo "Next: open any agent in a NEW conversation and try the status command."

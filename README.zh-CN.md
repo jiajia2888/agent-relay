@@ -163,7 +163,9 @@ install.sh --lang en    # continue: / status / blockers / log it / commit
 
 ## 依赖
 
-- `git`
+- **`git` —— 目标必须已经是 git 仓库。** 这条不是可选的：没有它，状态页永远不会自动刷新
+  （装不了 `post-commit` hook），而且换台机器什么都不剩 —— 那正是这个项目要防的事。
+  你要是指着一个普通目录跑，`install.sh` 会大声警告。先 `git init`。
 - `bash`
 - `python3`（3.8+）—— 只有状态页生成器要用
 

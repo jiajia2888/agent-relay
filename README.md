@@ -169,7 +169,10 @@ actually says, then re-run `install.sh`.
 
 ## Requirements
 
-- `git`
+- **`git` — and the target must already be a git repository.** Not optional: without it
+  the status page never refreshes (no `post-commit` hook) and nothing survives a change
+  of machine, which is the failure this project exists to prevent. `install.sh` warns
+  loudly if you point it at a plain directory. Run `git init` first.
 - `bash`
 - `python3` (3.8+) — status page generator only
 
