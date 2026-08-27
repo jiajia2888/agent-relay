@@ -31,6 +31,25 @@ Do not rely on the previous conversation. Read these, then change code:
 Starting a new feature: copy `.agent/_example/` to `.scratch/<short-name>/`, write the
 PRD first, then split it into issues, and add a row to the table in the handbook.
 
+## Material handed to you goes in `reference/`, and stays out of git
+
+Documents the user drops on you — vendor invoices, a partner's integration guide,
+exported data — **all go in this project's `reference/`**. `install.sh` adds that
+directory to `.gitignore`; it is **not committed**.
+
+Two reasons:
+
+1. **It usually carries things that should not enter git** — invoice line items,
+   account identifiers, unit prices, someone else's internal field names.
+2. **It expires in bulk** — change vendors and the whole folder is void. Leaving it
+   in the repo only makes people think it is still authoritative.
+
+**What you keep is the conclusion, not the original.** Distil the numbers, rates and
+decisions into `docs/` or the feature package's `map.md` / `PRD.md`, **and write down
+where they came from and when** (e.g. "derived from the 2026-05 vendor invoice"). Then
+"where did this number come from?" is answerable three months later, and losing the
+original costs you nothing.
+
 **Features whose code lives outside this repo:** the skeleton exists once, here, but
 some features are implemented elsewhere (another repo, a server, a generated output
 directory). Those packages **must state the code location at the top of their

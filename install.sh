@@ -274,6 +274,16 @@ PYCLR
   echo "  ✓ scaffolded CONTEXT.md, docs/CURRENT.md, $LOGFILE, .scratch/"
 fi
 
+# gitignore the drop-box for material handed to you (invoices, partner docs, exports).
+#
+# Deliberately OUTSIDE the --new branch: existing projects are exactly the ones that
+# already have vendor invoices sitting in the tree. A rule that only lands on fresh
+# scaffolds protects the repos that have nothing to protect yet.
+if ! grep -q '^reference/$' "$ROOT/.gitignore" 2>/dev/null; then
+  printf '\n# material handed to you: vendor invoices, partner docs, exports.\n# Keep the conclusion in docs/ or a map.md; the original stays out of git.\nreference/\n' >> "$ROOT/.gitignore"
+  echo "  ✓ .gitignore（reference/ 不进 git）"
+fi
+
 [ -x "$ROOT/.agent/gen-now.py" ] && "$ROOT/.agent/gen-now.py" >/dev/null 2>&1 && echo "  ✓ docs/NOW.md"
 
 echo

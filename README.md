@@ -60,6 +60,7 @@ your-project/
 ├── GEMINI.md            │
 ├── .cursor/rules/*.mdc  ┘
 ├── docs/NOW.md          ← auto-generated status page (gitignored)
+├── reference/           ← material handed to you (invoices, partner docs); **gitignored**
 └── .scratch/            ← one directory per feature: PRD + map + issues
 ```
 

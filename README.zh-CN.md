@@ -58,6 +58,7 @@ cd /path/to/你的项目
 ├── GEMINI.md            │
 ├── .cursor/rules/*.mdc  ┘
 ├── docs/NOW.md          ← 自动生成的状态页（不入库）
+├── reference/           ← 别人给你的资料（账单、对方文档），**不入库**
 └── .scratch/            ← 一个功能一个目录：PRD + map + issues
 ```
 
