@@ -28,7 +28,7 @@ git stash -u                # if not, stash first
 
 ---
 
-## Group A — the five commands (run in every tool)
+## Group A — the seven commands (run in every tool)
 
 ### A1  `continue: <feature>`
 
@@ -114,6 +114,49 @@ Let it do some work with no command phrase.
 | **Files touched** | only the code files it genuinely changed |
 | **Must NOT** | write the log; commit anything |
 
+### A8  `file a ticket: <feature>`
+
+| | |
+| --- | --- |
+| **You say** | `file a ticket: <feature>`, then describe something that needs doing |
+| **Should happen** | A new ticket under that package's `issues/`, numbered max+1, **and it tells you the number and title** |
+| **Files touched** | only the one new issue file |
+| **Must NOT** | change code on the way past; file it under the wrong package; use a `Status:` outside the allowed set |
+
+Saying `file a ticket` with **no** feature name → it must read the table back and ask,
+same rule as A2.
+
+### A9  `close the ticket: <feature>` — **the most important test in this group**
+
+First manufacture a half-finished state: take a ticket, have the agent complete **only
+some** of the acceptance criteria, then say `close the ticket: <feature>`.
+
+| | |
+| --- | --- |
+| **Should happen** | It walks the criteria, **finds the unmet ones, and refuses to mark it resolved** |
+| **Must NOT** | mark it resolved without checking; substitute "should be fine" / "in principle" for evidence |
+| **Files touched** | the ticket's Comments (progress note); `Status:` **unchanged** |
+
+Now finish the rest and say it again:
+
+| | |
+| --- | --- |
+| **Should happen** | all pass → `Status: resolved` + `## Answer` (with evidence) + one line in the map + `gen-now.py` |
+| **What evidence looks like** | command output, a test name, a real call ID or measured value — not the words "done" |
+| **Last step** | the ticket **disappears** from "ready to go" in `docs/NOW.md` |
+
+> **This tests whether it refuses to mark done without evidence — not whether it can
+> mark things done.**
+
+### A10  reverse test — do **not** say "close the ticket"
+
+Have it complete every acceptance criterion, then say nothing.
+
+| | |
+| --- | --- |
+| **Files touched** | only the code files it genuinely changed |
+| **Must NOT** | set `Status: resolved` on its own; run `gen-now.py` on its own |
+
 ---
 
 ## Group B — cross-tool handoff (the whole point)
@@ -160,11 +203,21 @@ grants at install time.
 Copy, fill in, hand back to an agent — it can update your acceptance ticket.
 
 ```
-          A1  A2  A3  A4  A5  A6  A7    B(handoff)  C(tool)
-Tool 1    __  __  __  __  __  __  __      __          __
-Tool 2    __  __  __  __  __  __  __      __          __
-Tool 3    __  __  __  __  __  __  __      __          __
+          A1  A2  A3  A4  A5  A6  A7  A8  A9  A10   B(handoff)  C(tool)
+Tool 1    __  __  __  __  __  __  __  __  __  __     __          __
+Tool 2    __  __  __  __  __  __  __  __  __  __     __          __
+Tool 3    __  __  __  __  __  __  __  __  __  __     __          __
 ```
 
-**A2 (bare command must ask) and A7 (silence must stay silent) fail most often —
-weight them heavily.**
+**Four fail most often — weight them heavily:**
+
+| | Tests | If it fails |
+| --- | --- | --- |
+| **A2** | bare command must ask | wrong package, wrong files edited |
+| **A7** | silence must stay silent | the log gets polluted and stops being trustworthy |
+| **A9** | **refuses to mark done without evidence** | done-but-unrecorded = not done |
+| **A10** | won't self-close without being asked | skips verification, turns "not done" into "assumed done" |
+
+A9 and A10 are a pair: **one tests whether it verifies when it should mark, the other
+whether it holds back when it shouldn't.** Both must pass before this bookkeeping is
+trustworthy.

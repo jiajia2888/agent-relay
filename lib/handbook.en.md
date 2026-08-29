@@ -1,6 +1,6 @@
 # Command handbook (the human's page)
 
-The five phrases below work the same in every agent. Rules for agents live in
+The a handful of phrases below work the same in every agent. Rules for agents live in
 `.agent/rules.md`; this file is the spoken-name lookup table plus your operating guide.
 
 **You never need to remember a path, a `map.md`, or an issue number.** Not remembering
@@ -8,7 +8,7 @@ numbers is by design — the agent answers in plain words and keeps the bookkeep
 
 ---
 
-## The five commands
+## The seven commands
 
 | You say | What you get |
 | --- | --- |
@@ -17,6 +17,8 @@ numbers is by design — the agent answers in plain words and keeps the bookkeep
 | **`blockers`** | Three buckets: needs your call / ready to work / unknowns |
 | **`log it`** | Records what shipped into the log file (signed, dated) |
 | **`commit`** | Reads every change, groups it, **shows you the plan**, then commits |
+| **`file a ticket: <name>`** | Turns "needs doing, not now" into a ticket. An item with no ticket does not exist |
+| **`close the ticket: <name>`** | Walks the acceptance criteria → **marks done only with evidence** → refreshes `NOW.md` |
 
 **Want the whole picture instantly?** Open `docs/NOW.md` — one page under 500 tokens,
 regenerated after every commit. Nothing to maintain; **don't hand-edit it**.

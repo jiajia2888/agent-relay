@@ -83,9 +83,11 @@ echo "  ✓ AGENTS.md"
 # ---------- 3. per-tool bridges: thin, but inline the commands ----------
 if [ "$LANG_CHOICE" = "zh" ]; then
   C1='`接着干：×××`'; C2='`干到哪了`'; C3='`有什么问题` / `卡在哪`'; C4='`加流水`'; C5='`提交` / `收一下`'
+  C6='`开票：×××`'; C7='`完结：×××` / `收票`'
   BARE='光说「接着干」「继续干」而没跟功能名'
 else
   C1='`continue: <name>`'; C2='`status`'; C3='`blockers`'; C4='`log it`'; C5='`commit`'
+  C6='`file a ticket: <name>`'; C7='`close the ticket: <name>`'
   BARE='a bare `continue` with no feature name'
 fi
 
@@ -103,7 +105,7 @@ Before feature work, bug diagnosis, review, or architecture work, also read:
 - \`CONTEXT.md\` — glossary
 - \`docs/CURRENT.md\` — product status
 
-## The user's five commands (full table: \`.agent/$HANDBOOK\`)
+## The user's seven commands (full table: \`.agent/$HANDBOOK\`)
 
 - $C1 — resolve the name via \`.agent/$HANDBOOK\` → that feature's \`.scratch/<dir>/map.md\`
   → claim the next open issue. **If no name follows** ($BARE), read the table back to the
@@ -116,6 +118,18 @@ Before feature work, bug diagnosis, review, or architecture work, also read:
 - $C5 — only then touch git: read the full diff, group logically, show the grouping
   first, \`git add\` exact paths, check for secrets and for other sessions' unfinished
   work. **Never \`git add -A\`. \`push\` is always a separate ask.**
+- $C6 — file a ticket under that feature's \`.scratch/<dir>/issues/\`, numbered max+1, with
+  \`Type:\`/\`Status:\`/\`Blocked by:\`/\`## Parent\`/\`## What to build\`/\`## Acceptance criteria\`.
+  \`Status:\` must be one of needs-triage / needs-info / ready-for-agent / ready-for-human /
+  wontfix. **File the ticket only — no code.** No feature name → read the table back and stop.
+- $C7 — close a ticket, but **verify before marking**: walk every \`## Acceptance criteria\`
+  item **against evidence** (grep the code, run the test, quote a real log line).
+  **Any item you cannot verify stays unchecked and the ticket stays open.** All pass →
+  \`Status: resolved\` + append \`## Answer\` (what was actually done, the evidence, what is
+  left over, where it deviated from the plan) + one line in the map's Decisions-so-far
+  + run \`.agent/gen-now.py\`.
+  ⚠️ **Never mark resolved just because the code is finished** — done-but-unrecorded is
+  indistinguishable from not done, and it looks like progress.
 
 Signature for log entries written by this tool: \`- $3\`
 

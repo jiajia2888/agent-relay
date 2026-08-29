@@ -57,10 +57,17 @@ directory). Those packages **must state the code location at the top of their
 
 ---
 
-## The five commands
+## The seven commands
 
-The human memorizes five phrases. Path lookup and status aggregation are your job.
-The full table lives in `.agent/handbook.md`.
+The human memorizes a handful of phrases. Path lookup and status aggregation are your
+job. The full table lives in `.agent/handbook.md`.
+
+The first five are about **doing the work**. The last two are about **recording it**,
+and they are not optional garnish — without them this whole scheme fails in a way that
+is very hard to notice: the code gets written, committed, and pushed, but nobody edits
+the issue's `Status:` line, so `docs/NOW.md` keeps listing it as pending.
+**Done-but-unrecorded is indistinguishable from not done** — and it is worse, because
+it looks like progress.
 
 **Never ask the user for a path, a `map.md`, or an issue number.** Not remembering
 numbers is by design. Describe the thing in plain words; put the number at the end of
@@ -132,6 +139,56 @@ Two failures this rule exists to prevent:
   index state.
 - A tool committing on its own swept up a file another session had deliberately left
   uncommitted pending a human decision. → hence step 5: identify whose work it is.
+
+### 6. `file a ticket: XXX`
+
+Put a "needs doing, but not now" item **into the data source** instead of leaving it in
+the chat.
+
+1. Translate the spoken name to a directory via `.agent/handbook.md`. No match → read the
+   table back and ask. **Never guess.**
+2. Create `.scratch/<dir>/issues/NN-*.md`, numbered max+1, shaped like the tickets
+   already in that directory.
+3. Required: `Type:` / `Status:` / `Blocked by:` / `## Parent` / `## What to build` /
+   `## Acceptance criteria`.
+4. `Status:` must be one of `needs-triage` / `needs-info` / `ready-for-agent` /
+   `ready-for-human` / `wontfix` (see `lib/conventions/triage-labels.md`).
+5. **Write down why it took until now to notice.** This is not decoration — it decides
+   whether the next one of these gets caught earlier.
+6. File the ticket, **write no code**. Acting on it is what the next `pick up: XXX` is for.
+
+> **An item with no ticket does not exist.** `docs/NOW.md` only reads issue `Status:`
+> lines — a gap you have described a hundred times in chat is invisible to the next
+> session unless it was filed.
+
+### 7. `close the ticket: XXX`
+
+**This is the step most easily skipped, and the most damaging when it is.**
+
+When you hear it:
+
+1. Open the ticket and go through `## Acceptance criteria` **item by item**.
+2. **Verify against evidence, not memory**: grep the code, run the test, quote a real log
+   line. **An item you cannot verify stays unchecked.**
+3. All pass → `Status: resolved`, and append an `## Answer` covering:
+   - what was actually done (**say plainly where it deviated from the plan, and why**)
+   - the evidence (command output, test name, a real call ID or measured value)
+   - what is left over (if anything — do not pretend there is nothing)
+4. Any item failing → **do not mark it resolved.** Leave the failures unchecked and put
+   the progress in Comments.
+5. In the same session, add one line to the map's Decisions-so-far — that is what the
+   next tool picks up.
+6. Run `gen-now.py` and confirm the ticket **actually disappeared** from "ready to go"
+   in `docs/NOW.md`.
+
+> **Finishing the code and marking it resolved on the way past is not closing a ticket.**
+> The entire value is in step 2. Marking without verifying just converts "not done" into
+> "assumed done", which is harder to catch.
+
+This rule comes from a real incident: two tickets were coded, committed and pushed, but
+nobody edited the `Status:` line. A fresh session asked "where are we?" and `NOW.md`
+dutifully listed them under "ready to go". The derived file was not broken — nothing was
+feeding it.
 
 ---
 
