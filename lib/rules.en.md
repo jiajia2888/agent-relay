@@ -57,7 +57,7 @@ directory). Those packages **must state the code location at the top of their
 
 ---
 
-## The seven commands
+## The ten commands
 
 The human memorizes a handful of phrases. Path lookup and status aggregation are your
 job. The full table lives in `.agent/handbook.md`.
@@ -140,6 +140,33 @@ Two failures this rule exists to prevent:
 - A tool committing on its own swept up a file another session had deliberately left
   uncommitted pending a human decision. → hence step 5: identify whose work it is.
 
+### 5b. Auto-commit on handoff (the one exception)
+
+The **only** exception to rule 5. When a development tool **completes delivery of a
+ticket within one session**, it must commit before the session ends, **without** waiting
+for `commit`. All three conditions must hold:
+
+1. The ticket's `Status:` is now `ready-for-audit` (re-delivery after rework counts).
+2. The ticket has a `## Handoff` section listing **the files this ticket changed**
+   (exact paths).
+3. The package's `map.md` signal now points at the auditor.
+
+**Guardrails — violate any one and you must not commit; list what is blocking and stop:**
+
+- Only `git add`: the Handoff file list + that ticket's `issues/*.md` + the related `map.md`
+- If `git status` still shows **modified or untracked files not on that list**:
+  **do not commit** — that is a dirty tree holding someone else's work
+- **Never** `git add -A` / `git add .`
+- **Do not push.** **Do not write the log** (the log still only answers to `log it`)
+- Message format: `feat|fix|docs|test(<spoken name>): one sentence (handoff)`
+
+After committing, say one line in chat: the commit hash + "you can call `audit:` now".
+
+> **Why break rule 5 at all:** when several tools share one repo, delivering without
+> committing leaves the next tool looking at a half-edited working tree — it cannot tell
+> what is *finished* from what is *mid-flight*. The price of the exception is paid by the
+> guardrails: **commit only this ticket's files, and stop dead on a dirty tree.**
+
 ### 6. `file a ticket: XXX`
 
 Put a "needs doing, but not now" item **into the data source** instead of leaving it in
@@ -189,6 +216,65 @@ This rule comes from a real incident: two tickets were coded, committed and push
 nobody edited the `Status:` line. A fresh session asked "where are we?" and `NOW.md`
 dutifully listed them under "ready to go". The derived file was not broken — nothing was
 feeding it.
+
+### 8. `audit: XXX NN` — the verdict must land in the repo
+
+`audit` is not a chat reply. The moment the auditor reaches "pass / rework" it must write
+the verdict back into the repo **before replying to the user** — no second command
+required. The only landing spots:
+
+| What | Where (the only place) |
+| --- | --- |
+| Full verdict, evidence, unmet items, next step | end of `## Comments` in `issues/NN-*.md` |
+| Machine state for the next tool | that ticket's `Status:` / `Audit-Round:` / `Last-Audit:` |
+| Whose turn it is | the package's `map.md` signal |
+
+**Never** create an `audit.md`, a chat summary, or a handoff outside the repo. One
+verdict, one location.
+
+1. Resolve the name; the ticket number is whatever the user named. Only fall back to the
+   lowest-numbered `ready-for-audit` ticket if they gave none.
+2. Fix the audit scope: prefer the ticket's last Handoff / the handoff commit.
+3. Check **real code, tests and logs** against `## Acceptance criteria` and the repo's
+   conventions.
+4. Append a section to the ticket whose heading carries date, auditor, verdict and round.
+   The body is at most five points: **verdict / evidence / unmet items / next step /
+   what you could not run this round**.
+5. Sync the machine signals:
+   - **Rework** → `Status: ready-for-agent`, bump `Audit-Round` / `Last-Audit`, point
+     `map.md` at the developer.
+   - **Pass** → stay `ready-for-audit`; state in both the ticket and the map that it
+     passed and can be closed. **Do not** mark `resolved` on the human's behalf — that is
+     still command 7.
+6. Run `gen-now.py` so the next tool does not read a stale state.
+7. Under rule 5b's guardrails, stage **only the ticket's issue file and its map** and
+   auto-commit: `docs(<spoken name>): audit NN landed`.
+   **Do not stage product code, do not push, do not write the log.**
+8. The final reply must carry the commit hash. If files outside the ticket are dirty,
+   still land the verdict but **do not commit** — and list what is blocking it.
+   "Audit complete" on its own is not an acceptable reply.
+
+> **Atomicity:** verdict, ticket status and map signal are written in the same pass.
+> Giving the verdict only in chat, or editing only `Status:`, or writing only Comments —
+> each of those is an unfinished audit. The next tool reads the repo, **not the chat log**.
+
+### 8b. `sync audit: XXX NN` — backfill and disaster recovery only
+
+Not the second half of a normal audit. Use it in exactly two cases: ① a verdict from an
+old session that never landed in the repo; ② an audit that explicitly reported "could not
+write" because of permissions or a tool interruption.
+
+1. If the ticket's last Comments block is already this round's audit and `Status:` / map
+   agree, reply "already landed, nothing to do" and stop.
+2. Otherwise backfill the existing verdict in rule 8's format, sync `Status:` / map, and
+   refresh `NOW.md`.
+3. Auto-commit under the same guardrails: `docs(<spoken name>): backfill audit NN`.
+   No push, no log.
+
+> **Why a safety net is needed at all:** splitting "produce the verdict" from "write it
+> down" into two separate commands guarantees somebody forgets the second one, and the
+> next tool seeing a stale `ready-for-audit` can only conclude nobody has reviewed it. So
+> the normal path closes in one step and this command exists purely as a fallback.
 
 ---
 

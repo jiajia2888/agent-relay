@@ -1,6 +1,6 @@
 # Command handbook (the human's page)
 
-The a handful of phrases below work the same in every agent. Rules for agents live in
+A handful of phrases below work the same in every agent. Rules for agents live in
 `.agent/rules.md`; this file is the spoken-name lookup table plus your operating guide.
 
 **You never need to remember a path, a `map.md`, or an issue number.** Not remembering
@@ -8,7 +8,7 @@ numbers is by design — the agent answers in plain words and keeps the bookkeep
 
 ---
 
-## The seven commands
+## The ten commands
 
 | You say | What you get |
 | --- | --- |
@@ -19,15 +19,44 @@ numbers is by design — the agent answers in plain words and keeps the bookkeep
 | **`commit`** | Reads every change, groups it, **shows you the plan**, then commits |
 | **`file a ticket: <name>`** | Turns "needs doing, not now" into a ticket. An item with no ticket does not exist |
 | **`close the ticket: <name>`** | Walks the acceptance criteria → **marks done only with evidence** → refreshes `NOW.md` |
+| *(automatic on handoff)* | Delivering a ticket **commits that ticket's files by itself** — no `commit` needed. Stops and lists the blockers if the tree is dirty |
+| **`audit: <name> NN`** | Writes the verdict **into the ticket**, syncs `Status:` / map and commits — automatically, no second command |
+| **`sync audit: <name> NN`** | Backfill only: a verdict from an old session that never landed. Normal audits skip it |
 
 **Want the whole picture instantly?** Open `docs/NOW.md` — one page under 500 tokens,
 regenerated after every commit. Nothing to maintain; **don't hand-edit it**.
 `status` and `blockers` read it.
 
-Nothing writes the log unless you say `log it`. Nothing touches git unless you say
-`commit`. `status` and `blockers` are strictly read-only.
+Nothing writes the log unless you say `log it`.
+Git stays untouched unless you say `commit` — **except** for ticket handoff and audit
+landing, and those commit only that ticket's own files.
+`status` and `blockers` are strictly read-only.
 
 > **`push` is always a separate ask.** Committing stays local.
+
+### What the last three are for: surviving a tool switch
+
+`file a ticket:` / `close the ticket:` fix *done-but-unrecorded*. With several tools on
+one repo there is a second hole: **an audit verdict that lives only in one tool's chat
+window** leaves the next tool looking at a ticket still marked `ready-for-audit`, with no
+way to know it was already reviewed.
+
+Splitting "produce the verdict" from "write it down" into two commands guarantees
+somebody forgets the second one — so `audit:` writes the ticket, the status and the map
+itself, and `sync audit:` is only a fallback.
+
+**Handoff is defined by the repo's `Status:` + Comments, never by the chat log.**
+
+### The minimum multi-tool loop
+
+```
+continue: <name>   → developer delivers, auto-commits, stops
+audit: <name> NN   → auditor writes verdict + Status + map, auto-commits
+(rework → continue: again;  pass → close the ticket: <name>)
+```
+
+**Name the ticket number** where you can (`audit: billing 08`) so nobody re-audits a tail
+that is already closed.
 
 ---
 

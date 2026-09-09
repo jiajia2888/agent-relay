@@ -1,6 +1,6 @@
 # Agent Relay
 
-**Five spoken commands that let Cursor, Claude Code, Codex, and Antigravity hand work
+**Ten spoken commands that let Cursor, Claude Code, Codex, and Antigravity hand work
 to each other — without you re-explaining anything.**
 
 [中文说明 →](./README.zh-CN.md)
@@ -21,7 +21,7 @@ Chat history is not a handoff medium. Files are.
 ## The idea
 
 Put the working memory **in the repo**, and give the human a tiny vocabulary.
-You say five things. The agent does the path lookup.
+You say a handful of things. The agent does the path lookup.
 
 ```
 continue: billing        →  finds where the last agent stopped, claims the next task
@@ -47,7 +47,7 @@ That creates:
 your-project/
 ├── .agent/              ← the skeleton (portable; copy it to the next project)
 │   ├── rules.md         ← single source of truth for agent behaviour
-│   ├── handbook.md      ← the human's page: five commands + your feature table
+│   ├── handbook.md      ← the human's page: ten commands + your feature table
 │   ├── testing.md       ← manual acceptance script
 │   ├── install.sh       ← regenerates entry files
 │   ├── gen-now.py       ← builds docs/NOW.md
@@ -111,7 +111,9 @@ you: continue: billing
                                   ↑ this line is how the next tool catches up
 ```
 
-## The five commands
+## The ten commands
+
+Five for *doing the work*:
 
 | You say | What happens | Files touched |
 | --- | --- | --- |
@@ -120,6 +122,22 @@ you: continue: billing
 | `blockers` | Three buckets: needs-your-call / ready / unknowns | **none** (read-only) |
 | `log it` | Append one signed section to the shipping log | log file only |
 | `commit` | Full diff → logical grouping → **show you first** → precise `git add` | git only |
+
+Five for *bookkeeping and surviving a tool switch*:
+
+| You say | What happens | Files touched |
+| --- | --- | --- |
+| `file a ticket: <name>` | Turn "needs doing, not now" into a numbered ticket | one new `issues/NN-*.md` |
+| `close the ticket: <name>` | Verify every acceptance item **against evidence**, then resolve | that issue + `map.md` |
+| `audit: <name> NN` | Verdict lands **in the ticket**, syncs `Status:` / map, commits itself | that issue + `map.md` + git |
+| `sync audit: <name> NN` | Backfill a verdict that never landed (recovery only) | same as above |
+| *(automatic on handoff)* | Delivering a ticket commits **only that ticket's files** | git (guardrailed) |
+
+The second group exists because the first loses work in two ways. A ticket whose code
+shipped but whose `Status:` line never changed is reported as *pending* forever. And an
+audit verdict that lives only in one tool's chat window is invisible to the next tool,
+which sees a stale `ready-for-audit` and concludes nobody reviewed it.
+**Handoff is defined by the repo, never by the chat log.**
 
 **Bare `continue` with no name must stop and ask.** Not guess from "what we did last
 time", not guess from "only one feature has open tickets". This is the single most

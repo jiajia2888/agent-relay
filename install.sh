@@ -84,10 +84,12 @@ echo "  ✓ AGENTS.md"
 if [ "$LANG_CHOICE" = "zh" ]; then
   C1='`接着干：×××`'; C2='`干到哪了`'; C3='`有什么问题` / `卡在哪`'; C4='`加流水`'; C5='`提交` / `收一下`'
   C6='`开票：×××`'; C7='`完结：×××` / `收票`'
+  C8='`审计：××× NN`'; C9='`同步审计：××× NN`'
   BARE='光说「接着干」「继续干」而没跟功能名'
 else
   C1='`continue: <name>`'; C2='`status`'; C3='`blockers`'; C4='`log it`'; C5='`commit`'
   C6='`file a ticket: <name>`'; C7='`close the ticket: <name>`'
+  C8='`audit: <name> NN`'; C9='`sync audit: <name> NN`'
   BARE='a bare `continue` with no feature name'
 fi
 
@@ -105,7 +107,7 @@ Before feature work, bug diagnosis, review, or architecture work, also read:
 - \`CONTEXT.md\` — glossary
 - \`docs/CURRENT.md\` — product status
 
-## The user's seven commands (full table: \`.agent/$HANDBOOK\`)
+## The user's ten commands (full table: \`.agent/$HANDBOOK\`)
 
 - $C1 — resolve the name via \`.agent/$HANDBOOK\` → that feature's \`.scratch/<dir>/map.md\`
   → claim the next open issue. **If no name follows** ($BARE), read the table back to the
@@ -130,6 +132,19 @@ Before feature work, bug diagnosis, review, or architecture work, also read:
   + run \`.agent/gen-now.py\`.
   ⚠️ **Never mark resolved just because the code is finished** — done-but-unrecorded is
   indistinguishable from not done, and it looks like progress.
+- **auto-commit on handoff** — the one exception to $C5. Delivering a ticket
+  (\`Status: ready-for-audit\` + a \`## Handoff\` file list + the map signal moved to the
+  auditor) auto-commits **only those paths**. If unrelated files are dirty, **stop and
+  list them** — never \`git add -A\`. No push, no log entry.
+- $C8 — review, then **before replying** write the verdict into the ticket's
+  \`## Comments\`, sync \`Status:\` / audit round / the map signal, run
+  \`.agent/gen-now.py\`, and auto-commit the issue + map paths only.
+  Rework → \`ready-for-agent\`; a pass stays \`ready-for-audit\` and waits for $C7.
+  The final reply must carry the commit hash.
+  ⚠️ **A verdict that exists only in chat is not an audit** — the next tool reads the
+  repo, sees a stale \`ready-for-audit\`, and concludes nobody reviewed it.
+- $C9 — recovery only: backfill a verdict from an old session, or one an interrupted
+  audit reported as unwritten. If the same round already landed, do nothing.
 
 Signature for log entries written by this tool: \`- $3\`
 
@@ -168,7 +183,7 @@ echo "  ✓ GEMINI.md"
 mkdir -p "$ROOT/.cursor/rules"
 cat > "$ROOT/.cursor/rules/agent-relay.mdc" <<EOF
 ---
-description: Five commands, skeleton in .agent/, status page in docs/NOW.md
+description: Ten commands, skeleton in .agent/, status page in docs/NOW.md
 alwaysApply: true
 ---
 
@@ -187,7 +202,7 @@ into every turn.
 Entry files in the repo root (\`AGENTS.md\`, \`CLAUDE.md\`, this file …) are **generated**
 by \`.agent/install.sh\`. Do not hand-edit them.
 
-## Five commands
+## Ten commands
 
 1. **$C1** → resolve via \`.agent/$HANDBOOK\` → \`.scratch/<dir>/map.md\` → claim next issue.
    **No name given** → read the table back, ask which one, **stop and wait**.
@@ -200,6 +215,18 @@ by \`.agent/install.sh\`. Do not hand-edit them.
 5. **$C5** → only then touch git: full diff → group → **show the plan first** →
    \`git add\` exact paths → check for secrets, large files, others' unfinished work.
    Never \`git add -A\`. \`push\` is a separate ask.
+6. **$C6** → file a ticket (\`Type:\`/\`Status:\`/\`Blocked by:\`/\`## Parent\`/
+   \`## What to build\`/\`## Acceptance criteria\`). **Ticket only, no code.**
+7. **$C7** → verify every acceptance item **against evidence** before marking.
+   Cannot verify → stays unchecked, ticket stays open. Then \`## Answer\` + a map line
+   + \`.agent/gen-now.py\`. **Writing the code is not closing the ticket.**
+8. **auto-commit on handoff** → the one exception to $C5: delivering a ticket
+   (\`ready-for-audit\` + \`## Handoff\` list + map signal) auto-commits **only those
+   paths**. Unrelated dirty files → stop and list them. No push, no log.
+9. **$C8** → the verdict goes **into the ticket** before you reply; sync \`Status:\` and
+   the map; auto-commit issue + map only; reply with the commit hash.
+   Rework → \`ready-for-agent\`; a pass waits for $C7.
+10. **$C9** → recovery only: backfill a verdict that never landed.
 
 Never make the user recite paths or issue numbers. If menus or main flows change,
 update \`docs/CURRENT.md\` in the same session.
