@@ -63,10 +63,15 @@ if [ "$SRC" != "$ROOT/.agent" ]; then
   cp "$SRC"/conventions/*.md         "$ROOT/.agent/conventions/"
   cp "$SELF/gen-now.py"              "$ROOT/.agent/gen-now.py"
   cp "$SELF/install.sh"              "$ROOT/.agent/install.sh"
-  cp -R "$SRC_EXAMPLE"               "$ROOT/.agent/_example"
-  # the example's log-entry template follows the chosen language name
-  [ -f "$ROOT/.agent/_example/log-entry.md" ] && [ "$EXAMPLE_LOG" != "log-entry.md" ] && \
-    mv "$ROOT/.agent/_example/log-entry.md" "$ROOT/.agent/_example/$EXAMPLE_LOG"
+  rm -rf "$ROOT/.agent/_example"
+  mkdir -p "$ROOT/.agent/_example"
+  if [ "$LANG_CHOICE" = "zh" ]; then
+    cp "$SRC_EXAMPLE/HANDOFF.md"     "$ROOT/.agent/_example/HANDOFF.md"
+    cp "$SRC_EXAMPLE/tasks.md"       "$ROOT/.agent/_example/tasks.md"
+    [ -f "$SRC_EXAMPLE/log-entry.md" ] && cp "$SRC_EXAMPLE/log-entry.md" "$ROOT/.agent/_example/$EXAMPLE_LOG"
+  else
+    cp -R "$SRC_EXAMPLE/."           "$ROOT/.agent/_example/"
+  fi
   chmod +x "$ROOT/.agent/gen-now.py" "$ROOT/.agent/install.sh"
   printf '%s' "$LANG_CHOICE" > "$ROOT/.agent/.lang"
   echo "  ✓ .agent/"
@@ -82,19 +87,87 @@ echo "  ✓ AGENTS.md"
 
 # ---------- 3. per-tool bridges: thin, but inline the commands ----------
 if [ "$LANG_CHOICE" = "zh" ]; then
-  C1='`接着干：×××`'; C2='`干到哪了`'; C3='`有什么问题` / `卡在哪`'; C4='`加流水`'; C5='`提交` / `收一下`'
-  C6='`开票：×××`'; C7='`完结：×××` / `收票`'
-  C8='`审计：××× NN`'; C9='`同步审计：××× NN`'
-  BARE='光说「接着干」「继续干」而没跟功能名'
+  bridge_zh() { # $1=file $2=display name $3=signature name
+    cat > "$ROOT/$1" <<EOF
+$(banner)
+# $2 入口
+
+先读 \`.agent/rules.md\` —— 它是本仓库的唯一规则真相源。不要在这里重复规则。
+
+动手前（换工具、换设备都一样）先读：
+- \`docs/NOW.md\` —— 全项目现在干到哪了（自动生成；不存在就跑 \`.agent/gen-now.py\`）
+- \`CONTEXT.md\` —— 领域名词表
+- \`docs/FEATURES.md\` —— 上面做了什么功能（产品现状）
+- \`docs/VERIFY.md\` —— 本地怎么启动、有哪些坑、怎么测
+
+## 人的六条核心口令（总表：\`.agent/$HANDBOOK\`）
+
+- \`接着干：×××\` — 查对照表 → 读 \`.scratch/active/<目录>/HANDOFF.md\` + \`tasks.md\` → 复述「停在哪 + 下一步 + 怎么测」再动手。**光说「接着干」没带名字必须念表反问并停住，绝不瞎猜。**
+- \`干到哪了\` — 纯只读，报进度，不改任何文件。
+- \`有什么问题\` / \`卡在哪\` — 纯只读，列 \`[!]\` 卡人项、阻塞与健康提醒，不改任何文件。
+- \`复核：×××\`（可选）— 轻量把关：按 \`## 怎么测\` 核代码与实测，**只拦 P0/P1**，P2/P3 不阻断，最多 2 轮；结论直接覆写进 \`HANDOFF.md\` 的 \`## 复核结论\`。
+- \`收口：×××\` — 核对全部任务已 \`[x]\` → 跑通 \`HANDOFF.md\` 的整包端到端 \`## 怎么测\` → 把最终功能写入 \`docs/FEATURES.md\` → 整包移入 \`.scratch/archive/YYYY-MM-<目录>/\` → 跑 \`.agent/gen-now.py\`。
+- \`提交\` / \`收一下\` — 没听到前不碰 git；听到后列全量改动清单（点名在途文件）→ 一次提交（\`pre-commit\` 自动拦密钥/大文件）→ \`push\` 永远单独问一次。
+- \`加流水\`（可选）— 仅听到时往本仓库流水文件末尾追加一条，署名 \`- $3\`。**绝不写本仓库以外的任何路径。**
+
+永远不要要求用户说出路径或任务编号；不要依赖上一轮聊天。
+EOF
+    echo "  ✓ $1"
+  }
+
+  bridge_zh CLAUDE.md      "Claude"      "Claude"
+  bridge_zh CODEX.md       "Codex"       "Codex"
+  bridge_zh ANTIGRAVITY.md "Antigravity" "Antigravity"
+
+  cat > "$ROOT/GEMINI.md" <<EOF
+$(banner)
+# Antigravity / Gemini
+
+先读 \`.agent/rules.md\`，不要在这里重复规则。
+
+- **绝不写本仓库以外的任何路径。** 即使全局配置预授权了外部路径，也不得越界写入。
+- \`walkthrough.md\` 是工具产物，不是项目流水；只有听到 \`加流水\` 才写本仓库流水文件，署名 \`- Antigravity\`。
+- 光说「接着干」「继续干」没带功能名 → 念 \`.agent/$HANDBOOK\` 对照表问「接着哪个？」，停住等回答，不要猜。
+- 没听到 \`提交\` 不碰 git；听到后列全量改动清单（点名在途文件）→ 一次提交；\`push\` 永远单独问一次。
+EOF
+  echo "  ✓ GEMINI.md"
+
+  mkdir -p "$ROOT/.cursor/rules"
+  cat > "$ROOT/.cursor/rules/agent-relay.mdc" <<EOF
+---
+description: Agent Relay v2 — 现状 / 活跃 / 归档三分离 + 六条核心口令
+alwaysApply: true
+---
+
+$(banner)
+
+# Agent Relay（v2）
+
+**规则真相源是 \`.agent/rules.md\`。** 本文件由 \`.agent/install.sh\` 生成，不要手改。
+
+开干前先读：\`docs/NOW.md\`（卡在哪）、\`CONTEXT.md\`（名词表）、\`docs/FEATURES.md\`（做了什么功能）、\`docs/VERIFY.md\`（怎么测）。
+
+## 六条核心口令（总表：\`.agent/$HANDBOOK\`）
+
+1. **\`接着干：×××\`** → 查表 → 读 \`.scratch/active/<目录>/HANDOFF.md\` + \`tasks.md\` → 复述「停在哪 + 下一步 + 怎么测」再动手。**没带名字必须念表反问并停住，绝不瞎猜。**
+2. **\`干到哪了\`** → 纯只读报进度，**不动任何文件**。
+3. **\`有什么问题\`** → 纯只读列 \`[!]\` 卡人项、阻塞与健康提醒，**不动任何文件**。
+4. **\`复核：×××\`**（可选）→ 轻量把关：只拦 P0/P1、最多 2 轮，结论覆写进 \`HANDOFF.md\`。
+5. **\`收口：×××\`** → 跑整包端到端 \`## 怎么测\` → 把最终功能写进 \`docs/FEATURES.md\` → 整包移入 \`.scratch/archive/YYYY-MM-<目录>/\` → 跑 \`.agent/gen-now.py\`。
+6. **\`提交\` / \`收一下\`** → 没听到不碰 git；听到后列全量改动清单（点名在途文件）→ 一次提交（\`pre-commit\` 拦密钥/大文件）→ \`push\` 单独问。
+7. **\`加流水\`**（可选）→ 仅听到时往本仓库流水文件末尾追加，绝不写仓库外路径。
+
+永远不要让用户背路径或任务编号；\`HANDOFF.md\` 覆盖式 ≤60 行，单包任务 ≤8 条。
+EOF
+  echo "  ✓ .cursor/rules/agent-relay.mdc"
 else
   C1='`continue: <name>`'; C2='`status`'; C3='`blockers`'; C4='`log it`'; C5='`commit`'
   C6='`file a ticket: <name>`'; C7='`close the ticket: <name>`'
   C8='`audit: <name> NN`'; C9='`sync audit: <name> NN`'
   BARE='a bare `continue` with no feature name'
-fi
 
-bridge() { # $1=file $2=display name $3=signature name
-  cat > "$ROOT/$1" <<EOF
+  bridge() { # $1=file $2=display name $3=signature name
+    cat > "$ROOT/$1" <<EOF
 $(banner)
 # $2 entrypoint
 
@@ -150,14 +223,14 @@ Signature for log entries written by this tool: \`- $3\`
 
 Never ask the user for paths or issue numbers. Never rely on prior chat.
 EOF
-  echo "  ✓ $1"
-}
+    echo "  ✓ $1"
+  }
 
-bridge CLAUDE.md      "Claude"      "Claude"
-bridge CODEX.md       "Codex"       "Codex"
-bridge ANTIGRAVITY.md "Antigravity" "Antigravity"
+  bridge CLAUDE.md      "Claude"      "Claude"
+  bridge CODEX.md       "Codex"       "Codex"
+  bridge ANTIGRAVITY.md "Antigravity" "Antigravity"
 
-cat > "$ROOT/GEMINI.md" <<EOF
+  cat > "$ROOT/GEMINI.md" <<EOF
 $(banner)
 # Antigravity / Gemini
 
@@ -178,10 +251,10 @@ $BARE → read the table in \`.agent/$HANDBOOK\` back to the user, ask which one
 Do not touch git unless the user says $C5. Then: full diff → logical grouping → show it
 first → \`git add\` exact paths. Never \`git add -A\`. \`push\` is a separate ask.
 EOF
-echo "  ✓ GEMINI.md"
+  echo "  ✓ GEMINI.md"
 
-mkdir -p "$ROOT/.cursor/rules"
-cat > "$ROOT/.cursor/rules/agent-relay.mdc" <<EOF
+  mkdir -p "$ROOT/.cursor/rules"
+  cat > "$ROOT/.cursor/rules/agent-relay.mdc" <<EOF
 ---
 description: Ten commands, skeleton in .agent/, status page in docs/NOW.md
 alwaysApply: true
@@ -231,7 +304,8 @@ by \`.agent/install.sh\`. Do not hand-edit them.
 Never make the user recite paths or issue numbers. If menus or main flows change,
 update \`docs/CURRENT.md\` in the same session.
 EOF
-echo "  ✓ .cursor/rules/agent-relay.mdc"
+  echo "  ✓ .cursor/rules/agent-relay.mdc"
+fi
 
 # ---------- 4. warn about write permissions pointing outside this repo ----------
 # Rules inside a repo cannot stop permissions installed outside it. Warn only —
@@ -263,7 +337,7 @@ if hits:
 PYCHK
 fi
 
-# ---------- 5. post-commit hook: refresh docs/NOW.md ----------
+# ---------- 5. git hooks: post-commit (NOW.md) + pre-commit (secrets / big files) ----------
 # Anchor on git, not on a tool's turn loop: only some agents expose a deterministic
 # end-of-turn hook, but every tool passes through `git commit`.
 # Hooks are not versioned, so they must be installed here — re-run after every clone.
@@ -278,21 +352,72 @@ exit 0
 HOOK
   chmod +x "$ROOT/.git/hooks/post-commit"
   echo "  ✓ .git/hooks/post-commit"
+
+  cat > "$ROOT/.git/hooks/pre-commit" <<'HOOK'
+#!/usr/bin/env sh
+# generated by .agent/install.sh — blocks big files / private keys / API keys / .env
+LIMIT_MB=5
+fail=0
+say() { printf '\033[31m  ✗ %s\033[0m\n' "$1"; fail=1; }
+
+list=$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACM)
+[ -z "$list" ] && exit 0
+
+OLDIFS=$IFS
+IFS='
+'
+for f in $list; do
+  [ -f "$f" ] || continue
+
+  size=$(wc -c < "$f" 2>/dev/null | tr -d ' ')
+  if [ -n "$size" ] && [ "$size" -gt $((LIMIT_MB * 1048576)) ]; then
+    say "大文件 $((size / 1048576)) MB（上限 ${LIMIT_MB} MB）：$f"
+  fi
+
+  case "$f" in
+    *.png|*.jpg|*.jpeg|*.gif|*.webp|*.ico|*.pdf|*.zip|*.gz|*.mp4|*.mov|*.obj) continue ;;
+  esac
+  grep -qE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----' "$f" 2>/dev/null && say "私钥：$f"
+  grep -qE '(sk-[A-Za-z0-9_-]{24,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,})' "$f" 2>/dev/null \
+    && say "疑似 API Key / 访问令牌：$f"
+done
+
+for f in $list; do
+  case "$f" in
+    *.env|.env) say "环境变量文件（多半带明文 Key）：$f" ;;
+    *.pem|*.p12|*.pfx|*.jks) say "证书/密钥材料：$f" ;;
+    *node_modules/*|*__pycache__/*|*/.venv/*) say "依赖或缓存目录：$f" ;;
+  esac
+done
+IFS=$OLDIFS
+
+if [ "$fail" = "1" ]; then
+  printf '\n提交已拦下。确认要带上的，用 git commit --no-verify 强过。\n\n'
+  exit 1
+fi
+exit 0
+HOOK
+  chmod +x "$ROOT/.git/hooks/pre-commit"
+  echo "  ✓ .git/hooks/pre-commit"
 else
   NO_GIT=1
 fi
 
 # ---------- 6. --new: scaffold project files ----------
 if [ "$NEW" = "1" ]; then
-  mkdir -p "$ROOT/.scratch" "$ROOT/docs"
-  [ -f "$ROOT/.scratch/.gitkeep" ] || touch "$ROOT/.scratch/.gitkeep"
   NAME="$(basename "$ROOT")"
   if [ "$LANG_CHOICE" = "zh" ]; then
+    mkdir -p "$ROOT/.scratch/active" "$ROOT/.scratch/archive" "$ROOT/docs"
+    [ -f "$ROOT/.scratch/active/.gitkeep" ] || touch "$ROOT/.scratch/active/.gitkeep"
+    [ -f "$ROOT/.scratch/archive/.gitkeep" ] || touch "$ROOT/.scratch/archive/.gitkeep"
     LOGFILE="docs/里程碑流水.md"
-    [ -f "$ROOT/CONTEXT.md" ] || printf '# %s\n\n本文件是**领域名词表**，不是规格、不是菜单。\n菜单与流程图见 `docs/CURRENT.md`。\n\n术语未敲定前不要往这里堆句子。新词一经拍板，立刻补一条。\n' "$NAME" > "$ROOT/CONTEXT.md"
-    [ -f "$ROOT/docs/CURRENT.md" ] || printf '# 产品现状\n\n> 里程碑、菜单树、主路径流程图。写**现在是什么样**，不写日记。\n' > "$ROOT/docs/CURRENT.md"
-    [ -f "$ROOT/$LOGFILE" ] || printf '# 里程碑流水\n\n> 按日追加。只有用户说「加流水」时才往末尾追加，形状见 `.agent/_example/流水条目.md`。\n> 每条必须署名：`YYYY-MM-DD  一句话。- 工具名`\n' > "$ROOT/$LOGFILE"
+    [ -f "$ROOT/CONTEXT.md" ] || printf '# %s\n\n本文件是**领域名词表**，不是规格、不是菜单。\n术语未敲定前不要往这里堆句子。新词一经拍板，立刻补一条。\n' "$NAME" > "$ROOT/CONTEXT.md"
+    [ -f "$ROOT/docs/FEATURES.md" ] || printf '# 已做成的功能（产品现状）\n\n> 覆盖式维护，只写**现在已经有什么功能、入口在哪、边界是什么**，不写过程日记。\n> 模块变大时可拆到 `docs/features/<模块>.md`，在这里留一行索引。\n\n| 模块 | 做了什么 | 入口 / 路径 | 备注 |\n| --- | --- | --- | --- |\n| _（首个功能收口时填写）_ | | | |\n' > "$ROOT/docs/FEATURES.md"
+    [ -f "$ROOT/docs/VERIFY.md" ] || printf '# 怎么跑 & 怎么测\n\n> 换电脑或换 Agent 拉下仓库后，照本文件把环境跑起来并做回归。\n\n## 本地启动\n\n- 启动命令：`<填写启动脚本或命令>`\n- 已知环境坑：`<例如代理、端口冲突、守护进程、必须用什么 Python/Node 版本>`\n\n## 核心回归命令\n\n- 单元测试：`<命令>`\n- 构建检查：`<命令>`\n- 端到端主链路：`<怎么验证核心功能没坏>`\n' > "$ROOT/docs/VERIFY.md"
+    [ -f "$ROOT/$LOGFILE" ] || printf '# 里程碑流水（可选）\n\n> 按日追加。只有用户说「加流水」时才往末尾追加，形状见 `.agent/_example/流水条目.md`。\n> 每条必须署名：`YYYY-MM-DD  一句话。- 工具名`\n' > "$ROOT/$LOGFILE"
   else
+    mkdir -p "$ROOT/.scratch" "$ROOT/docs"
+    [ -f "$ROOT/.scratch/.gitkeep" ] || touch "$ROOT/.scratch/.gitkeep"
     LOGFILE="docs/CHANGELOG.md"
     [ -f "$ROOT/CONTEXT.md" ] || printf '# %s\n\nThis file is the **domain glossary** — not a spec, not a menu.\nMenus and flows live in `docs/CURRENT.md`.\n\nDo not pile sentences here before a term is settled. Once it is, add one entry.\n' "$NAME" > "$ROOT/CONTEXT.md"
     [ -f "$ROOT/docs/CURRENT.md" ] || printf '# Product status\n\n> Milestone, menu tree, main flows. What things **are now** — not a journal.\n' > "$ROOT/docs/CURRENT.md"
@@ -312,7 +437,11 @@ PYCLR
   if ! grep -q '^docs/NOW\.md$' "$ROOT/.gitignore" 2>/dev/null; then
     printf '\n# derived: regenerated by .agent/gen-now.py on every commit\ndocs/NOW.md\n' >> "$ROOT/.gitignore"
   fi
-  echo "  ✓ scaffolded CONTEXT.md, docs/CURRENT.md, $LOGFILE, .scratch/"
+  if [ "$LANG_CHOICE" = "zh" ]; then
+    echo "  ✓ scaffolded CONTEXT.md, docs/FEATURES.md, docs/VERIFY.md, .scratch/active/, .scratch/archive/"
+  else
+    echo "  ✓ scaffolded CONTEXT.md, docs/CURRENT.md, $LOGFILE, .scratch/"
+  fi
 fi
 
 # gitignore the drop-box for material handed to you (invoices, partner docs, exports).
